@@ -1,0 +1,448 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр для начальной школы — математика и русский язык</title>
+<style>
+  :root{
+    --bg:#f4f6fb;
+    --card:#ffffff;
+    --text:#1f2937;
+    --muted:#6b7280;
+    --primary:#4f46e5;
+    --primary-dark:#4338ca;
+    --accent:#f59e0b;
+    --ok:#10b981;
+    --bad:#ef4444;
+    --border:#e5e7eb;
+    --radius:16px;
+    --shadow:0 4px 16px rgba(31,41,55,.07);
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.5;
+  }
+
+  .container{max-width:860px;margin:0 auto;padding:0 16px;}
+
+  .header{
+    background:linear-gradient(135deg,#6366f1,#8b5cf6);
+    color:#fff;
+    padding:28px 0;
+  }
+  .header-inner{
+    display:flex;justify-content:space-between;align-items:center;
+    gap:16px;flex-wrap:wrap;
+  }
+  .header h1{margin:0;font-size:24px;}
+  .header .sub{margin:4px 0 0;opacity:.85;font-size:14px;}
+  .pill{
+    background:rgba(255,255,255,.18);
+    border:1px solid rgba(255,255,255,.35);
+    color:#fff;padding:8px 14px;border-radius:999px;
+    font-size:13px;font-weight:600;white-space:nowrap;
+  }
+
+  .tabs{display:flex;gap:10px;margin:24px 0;}
+  .tab{
+    flex:1;padding:14px;border:2px solid var(--border);
+    background:#fff;border-radius:14px;font-size:16px;
+    font-weight:600;color:var(--muted);cursor:pointer;
+    transition:.2s;font-family:inherit;
+  }
+  .tab:hover{border-color:#c7d2fe;}
+  .tab.active{
+    background:var(--primary);border-color:var(--primary);
+    color:#fff;box-shadow:0 6px 18px rgba(79,70,229,.3);
+  }
+
+  .tasks{display:grid;gap:18px;padding-bottom:40px;}
+  .task{
+    background:var(--card);border:1px solid var(--border);
+    border-radius:var(--radius);padding:20px;
+    box-shadow:var(--shadow);transition:.2s;
+  }
+  .task.locked{background:#fafafa;border-style:dashed;}
+  .task-head{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:12px;
+  }
+  .task-num{
+    font-size:13px;font-weight:700;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.5px;
+  }
+  .badge{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;}
+  .badge.free{background:#dcfce7;color:#166534;}
+  .badge.paid{background:#fef3c7;color:#92400e;}
+  .task-q{font-size:18px;font-weight:600;margin-bottom:14px;}
+
+  .answer-row{display:flex;gap:10px;flex-wrap:wrap;}
+  .answer-input{
+    flex:1;min-width:160px;padding:12px 14px;
+    border:2px solid var(--border);border-radius:12px;
+    font-size:16px;outline:none;transition:.2s;font-family:inherit;
+  }
+  .answer-input:focus{
+    border-color:var(--primary);
+    box-shadow:0 0 0 4px rgba(79,70,229,.12);
+  }
+
+  .options{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;}
+  .option{
+    padding:10px 18px;border:2px solid var(--border);
+    background:#fff;border-radius:12px;font-size:16px;
+    cursor:pointer;transition:.2s;font-family:inherit;
+  }
+  .option:hover{border-color:#c7d2fe;background:#f5f3ff;}
+  .option.selected{
+    background:var(--primary);border-color:var(--primary);color:#fff;
+  }
+
+  .btn{
+    padding:12px 20px;border:none;border-radius:12px;
+    background:var(--primary);color:#fff;font-size:15px;
+    font-weight:600;cursor:pointer;transition:.2s;font-family:inherit;
+  }
+  .btn:hover{background:var(--primary-dark);}
+  .btn.ghost{
+    background:#fff;color:var(--primary);
+    border:2px solid var(--border);
+  }
+  .btn.ghost:hover{background:#f5f3ff;border-color:#c7d2fe;}
+
+  .feedback{
+    margin-top:12px;padding:12px 14px;border-radius:12px;
+    font-weight:600;display:none;
+  }
+  .feedback.ok,.feedback.bad,.feedback.warn{display:block;}
+  .feedback.ok{background:#dcfce7;color:#166534;}
+  .feedback.bad{background:#fee2e2;color:#991b1b;}
+  .feedback.warn{background:#fef3c7;color:#92400e;}
+
+  .explanation{
+    margin-top:12px;padding:14px;
+
+
+border-radius:12px;
+    background:#f0f9ff;border-left:4px solid #38bdf8;
+    font-size:15px;color:#0c4a6e;display:none;
+  }
+  .explanation.show{display:block;}
+
+  .locked-box{
+    display:flex;flex-direction:column;align-items:center;gap:10px;
+    padding:24px;text-align:center;background:#fff;
+    border-radius:12px;border:1px dashed #d1d5db;
+  }
+  .lock{font-size:34px;}
+  .locked-box p{margin:0;color:var(--muted);font-size:15px;}
+
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(17,24,39,.55);
+    display:none;align-items:center;justify-content:center;
+    padding:20px;z-index:100;backdrop-filter:blur(3px);
+  }
+  .modal-overlay.show{display:flex;}
+  .modal{
+    background:#fff;border-radius:20px;padding:28px;
+    max-width:440px;width:100%;
+    box-shadow:0 20px 60px rgba(0,0,0,.3);
+    animation:pop .2s ease;
+  }
+  @keyframes pop{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
+  .modal h2{margin:0 0 6px;font-size:22px;}
+  .price{font-size:38px;font-weight:800;color:var(--primary);margin:10px 0;}
+  .pay-info{
+    background:#f9fafb;border-radius:12px;
+    padding:14px;margin:16px 0;font-size:14px;
+  }
+  .pay-info p{margin:6px 0;}
+  .requisites{
+    font-weight:700;color:var(--text);
+    font-family:monospace;font-size:15px;
+  }
+  .hint{color:var(--muted);font-size:13px;}
+  .modal-actions{
+    display:flex;gap:10px;justify-content:flex-end;
+    margin-top:18px;flex-wrap:wrap;
+  }
+
+  .footer{
+    text-align:center;color:var(--muted);
+    font-size:13px;padding:24px 16px 40px;
+  }
+  .footer a{color:var(--primary);cursor:pointer;text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="container header-inner">
+    <div>
+      <h1>🎓 Тренажёр для начальной школы</h1>
+      <p class="sub">Математика и русский язык · 1–4 класс</p>
+    </div>
+    <div id="status" class="pill"></div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="tabs">
+    <button class="tab active" data-subject="math">🔢 Математика</button>
+    <button class="tab" data-subject="russian">📖 Русский язык</button>
+  </div>
+
+  <div class="tasks" id="tasks"></div>
+</main>
+
+<footer class="footer">
+  Пробные задания — бесплатно. Полный доступ — 150 ₽.
+
+  <a id="resetPay">Сбросить статус оплаты (для проверки)</a>
+</footer>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h2>Открыть все задания</h2>
+    <p class="price">150 ₽</p>
+    <p>Разовый доступ ко всем платным заданиям по математике и русскому языку.</p>
+
+    <div class="pay-info">
+      <p>Переведите 150 ₽ по реквизитам:</p>
+      <p class="requisites">
+        Карта: 0000 0000 0000 0000
+
+        Получатель: Ваше имя
+      </p>
+      <p class="hint">После оплаты нажмите «Я оплатил(а)» — доступ откроется автоматически.</p>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn ghost" id="cancelPay">Отмена</button>
+      <button class="btn" id="confirmPay">Я оплатил(а)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const tasks = [
+  { id:'m1', subject:'math', free:true,  question:'5 + 3 = ?', answer:'8',
+    explanation:'5 + 3 = 8. Можно посчитать по пальцам: 5, 6, 7, 8.' },
+  { id:'m2', subject:'math', free:true,  question:'12 − 7 = ?', answer:'5',
+    explanation:'12 − 7 = 5. Проверка: 5 + 7 = 12.' },
+  { id:'m3', subject:'math', free:false, question:'25 + 18 = ?', answer:'43',
+    explanation:'Складываем по разрядам: 25 + 18 = (25 + 10) + 8 = 35 + 8 = 43.' },
+  { id:'m4', subject:'math', free:false, question:'6 × 4 = ?', answer:'24',
+    explanation:'6 × 4 = 24. Это 6, взятое 4 раза: 6 + 6 + 6 + 6 = 24.' },
+  { id:'m5', subject:'math', free:false, question:'48 ÷ 6 = ?', answer:'8',
+    explanation:'48 ÷ 6 = 8, потому что 8 × 6 = 48.' },
+  { id:'m6', subject:'math', free:false, question:'В коробке 3 ряда по 5 конфет. Сколько конфет в коробке?', answer:'15',
+    explanation:'3 ряда по 5 конфет — это 3 × 5 = 15 конфет.' },
+  { id:'m7', subject:'math', free:false, question:'На сколько 40 больше 15?', answer:'2
+
+
+5',
+    explanation:'Чтобы узнать, на сколько одно число больше другого, нужно из большего вычесть меньшее: 40 − 15 = 25.' },
+
+  { id:'r1', subject:'russian', free:true,  question:'Вставь пропущенную букву: л...сной', answer:'е',
+    explanation:'Лесной — проверочное слово «лес». Под ударением слышим Е, значит пишем Е.' },
+  { id:'r2', subject:'russian', free:true,  question:'Сколько слогов в слове «карандаш»?', answer:'3',
+    explanation:'Ка-ран-даш. В слове 3 гласных (а, а, а) — значит 3 слога. Сколько в слове гласных, столько и слогов.' },
+  { id:'r3', subject:'russian', free:false, question:'Сколько звуков в слове «ёлка»?', answer:'5',
+    explanation:'Буква Ё в начале слова даёт два звука: [й’] и [о]. Дальше: л [л], к [к], а [а]. Итого 5 звуков (а букв — 4).' },
+  { id:'r4', subject:'russian', free:false, question:'Какое слово лишнее?',
+    options:['кошка','собака','корова','стол'], answer:'стол',
+    explanation:'Кошка, собака и корова — животные. Стол — предмет мебели, поэтому он лишний.' },
+  { id:'r5', subject:'russian', free:false, question:'Какое слово — имя существительное?',
+    options:['бежать','красный','книга','быстро'], answer:'книга',
+    explanation:'Имя существительное отвечает на вопрос «кто?» или «что?» и обозначает предмет. Книга (что?) — существительное. Бежать — глагол, красный — прилагательное, быстро — наречие.' },
+  { id:'r6', subject:'russian', free:false, question:'Вставь пропущенную букву: х...лодный', answer:'о',
+    explanation:'Проверочное слово — «хо́лод». Под ударением слышим О, значит пишем О.' },
+  { id:'r7', subject:'russian', free:false, question:'Вставь пропущенную букву: тр...ва', answer:'а',
+    explanation:'Проверочное слово — «тра́вы». Под ударением слышим А, значит пишем А.' }
+];
+
+const state = {
+  subject: 'math',
+  paid: localStorage.getItem('trainer_paid') === '1',
+  selected: {}
+};
+
+const tasksEl = document.getElementById('tasks');
+const statusEl = document.getElementById('status');
+const modal = document.getElementById('modal');
+
+function norm(s) {
+  return String(s).toLowerCase().replace(/ё/g,'е')
+    .replace(/[.,!?;]/g,'').replace(/\s+/g,' ').trim();
+}
+
+function cardHTML(t, i) {
+  const locked = !t.free && !state.paid;
+  const badge = t.free
+    ? '<span class="badge free">Бесплатно</span>'
+    : '<span class="badge paid">Платно · 150 ₽</span>';
+
+  let body = '';
+
+  if (locked) {
+    body = '<div class="locked-box">' +
+             '<div class="lock">🔒</div>' +
+             '<p>Это задание откроется после оплаты</p>' +
+             '<button class="btn pay-btn">Открыть за 150 ₽</button>' +
+           '</div>';
+  } else {
+    if (t.options) {
+      body += '<div class="options">' +
+        t.options.map(o =>
+          '<button class="option" data-id="' + t.id + '" data-value="' + o + '">' + o + '</button>'
+        ).join('') +
+        '</div>';
+      body += '<button class="btn check-btn" data-id="' + t.id + '">Проверить</button>';
+    } else {
+      body += '<div class="answer-row">' +
+                '<input class="answer-input" data-id="' + t.id + '" type="text" placeholder="Введи ответ" autocomplete="off">' +
+                '<button class="btn check-btn" data-id="' + t.id + '">Проверить</button>' +
+              '</div>';
+    }
+
+    body += '<div class="feedback" data-fb="' + t.id + '"></div>';
+    body += '<button class="btn ghost reveal-btn" data-id="' + t.id + '">Показать решение</button>';
+    body += '<div class="explanation" data-ex="' + t.id + '"><b>Решение:</b> ' + t.explanation + '</div>';
+  }
+
+  return '<div class="task ' + (locked ? 'locked' : '') + '" data-task="' + t.id + '">' +
+           '<div class="task-head">' +
+             '<span class="task-num">Задание ' + (i + 1) + '</span>' +
+             badge +
+           '</div>' +
+           '<div class="task-q">' + t.question + '</div>' +
+           body +
+         '</div>';
+}
+
+function updateStatus() {
+  statusEl.textContent = state.paid
+    ? '✅ Полный доступ открыт'
+    : 'Пробные задания — бесплатно ·
+
+
+Полный доступ — 150 ₽';
+}
+
+function render() {
+  document.querySelectorAll('.tab').forEach(tab =>
+    tab.classList.toggle('active', tab.dataset.subject === state.subject)
+  );
+  const list = tasks.filter(t => t.subject === state.subject);
+  tasksEl.innerHTML = list.map((t, i) => cardHTML(t, i)).join('');
+  state.selected = {};
+  updateStatus();
+}
+
+function checkAnswer(id) {
+  const t = tasks.find(x => x.id === id);
+  const fb = document.querySelector('[data-fb="' + id + '"]');
+  let val;
+
+  if (t.options) {
+    val = state.selected[id];
+  } else {
+    const input = document.querySelector('.answer-input[data-id="' + id + '"]');
+    val = input ? input.value : '';
+  }
+
+  if (!val || !String(val).trim()) {
+    fb.className = 'feedback warn';
+    fb.textContent = 'Сначала выбери или введи ответ 🙂';
+    return;
+  }
+
+  const ok = norm(val) === norm(t.answer);
+  fb.className = 'feedback ' + (ok ? 'ok' : 'bad');
+  fb.innerHTML = ok
+    ? '✅ Верно! Молодец!'
+    : '❌ Пока неверно. Правильный ответ: <b>' + t.answer + '</b>';
+
+  showExplanation(id);
+}
+
+function showExplanation(id) {
+  const ex = document.querySelector('[data-ex="' + id + '"]');
+  if (ex) ex.classList.add('show');
+}
+
+tasksEl.addEventListener('click', e => {
+  const opt = e.target.closest('.option');
+  if (opt) {
+    const id = opt.dataset.id;
+    state.selected[id] = opt.dataset.value;
+    document.querySelectorAll('.option[data-id="' + id + '"]')
+      .forEach(o => o.classList.remove('selected'));
+    opt.classList.add('selected');
+    return;
+  }
+
+  const checkBtn = e.target.closest('.check-btn');
+  if (checkBtn) { checkAnswer(checkBtn.dataset.id); return; }
+
+  const revealBtn = e.target.closest('.reveal-btn');
+  if (revealBtn) {
+    const ex = document.querySelector('[data-ex="' + revealBtn.dataset.id + '"]');
+    ex.classList.toggle('show');
+    revealBtn.textContent = ex.classList.contains('show')
+      ? 'Скрыть решение'
+      : 'Показать решение';
+    return;
+  }
+
+  const payBtn = e.target.closest('.pay-btn');
+  if (payBtn) { openPayModal(); return; }
+});
+
+tasksEl.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.classList.contains('answer-input')) {
+    checkAnswer(e.target.dataset.id);
+  }
+});
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    state.subject = tab.dataset.subject;
+    render();
+  });
+});
+
+document.getElementById('resetPay').addEventListener('click', () => {
+  state.paid = false;
+  localStorage.removeItem('trainer_paid');
+  render();
+});
+
+function openPayModal() { modal.classList.add('show'); }
+function closePayModal() { modal.classList.remove('show'); }
+
+document.getElementById('cancelPay').addEventListener('click', closePayModal);
+
+document.getElementById('confirmPay').addEventListener('click', () => {
+  state.paid = true;
+  localStorage.setItem('trainer_paid', '1');
+  closePayModal();
+  render();
+});
+
+modal.addEventListener('click', e => {
+  if (e.target === modal) closePayModal();
+});
+
+render();
+</script>
+</body>
+</html>
